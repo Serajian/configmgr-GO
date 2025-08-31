@@ -1,5 +1,14 @@
 # Release Notes
 
+## v1.0.1 - Bugfix Release 🐛
+
+### Fixes
+- ✅ `.env` values like `DB_SSL=false` and `APP_DEBUG=true` are now correctly parsed into Go `bool` fields.
+- ✅ Numeric `.env` values (e.g., `DB_PORT=5432`) are converted into integers automatically.
+- ✅ Ensures consistent behavior across `.env`, JSON, and YAML configs.
+
+---
+
 ## v1.0.0 - Initial Release 🎉
 
 ✨ First stable release of **go-configmgr**
