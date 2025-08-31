@@ -11,8 +11,11 @@ import (
 
 // Unmarshal fills the given struct with config values, applies defaults and validates.
 func (cm *ConfigManager) Unmarshal(target interface{}) error {
+	// normalize values from env (convert "true"/"false"/"123" → bool/int if possible)
+	normalized := normalizeEnv(cm.data)
+
 	// convert map -> JSON -> struct
-	raw, err := json.Marshal(cm.data)
+	raw, err := json.Marshal(normalized)
 	if err != nil {
 		return err
 	}
@@ -68,4 +71,26 @@ func applyDefaults(target interface{}) {
 // isZero checks if a value is zero
 func isZero(v reflect.Value) bool {
 	return reflect.DeepEqual(v.Interface(), reflect.Zero(v.Type()).Interface())
+}
+
+// normalizeEnv converts string values to int/bool if possible.
+// JSON/YAML values (already native types) remain untouched.
+func normalizeEnv(data map[string]interface{}) map[string]interface{} {
+	out := make(map[string]interface{})
+	for k, v := range data {
+		if str, ok := v.(string); ok {
+			// try parse bool
+			if b, err := strconv.ParseBool(str); err == nil {
+				out[k] = b
+				continue
+			}
+			// try parse int
+			if i, err := strconv.Atoi(str); err == nil {
+				out[k] = i
+				continue
+			}
+		}
+		out[k] = v
+	}
+	return out
 }
